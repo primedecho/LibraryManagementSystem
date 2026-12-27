@@ -181,6 +181,12 @@ void AddBook()
         return;
     }
 
+    if (FindBookIndex(books, title) != -1)
+    {
+        Console.WriteLine($"A book titled '{title}' is already in the library.");
+        return;
+    }
+
     int emptySlotIndex = FindFirstEmptySlot(books);
     books[emptySlotIndex] = new Book(title);
     Console.WriteLine($"Added '{title}'.");
