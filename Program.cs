@@ -1,6 +1,8 @@
 ﻿const int libraryCapacity = 5;
+const int borrowingLimit = 3;
 
-string[] books = CreateEmptyLibrary(libraryCapacity);
+Book?[] books = CreateEmptyLibrary(libraryCapacity);
+int borrowedCount = 0;
 bool isRunning = true;
 
 Console.WriteLine("Library Management System");
@@ -38,6 +40,10 @@ while (isRunning)
         {
             SearchBook();
         }
+        else if (command == "borrow")
+        {
+            BorrowBook();
+        }
         else if (command == "exit")
         {
             isRunning = false;
@@ -45,27 +51,20 @@ while (isRunning)
         }
         else
         {
-            Console.WriteLine("Invalid command. Please enter add, remove, display, search, or exit.");
+            Console.WriteLine("Invalid command. Please enter add, remove, display, search, borrow, or exit.");
         }
     }
 }
 
-string[] CreateEmptyLibrary(int capacity)
+Book?[] CreateEmptyLibrary(int capacity)
 {
-    string[] libraryBooks = new string[capacity];
-
-    for (int index = 0; index < libraryBooks.Length; index++)
-    {
-        libraryBooks[index] = "";
-    }
-
-    return libraryBooks;
+    return new Book?[capacity];
 }
 
 void DisplayMenu()
 {
     Console.WriteLine();
-    Console.WriteLine("Commands: add, remove, display, search, exit");
+    Console.WriteLine("Commands: add, remove, display, search, borrow, exit");
 }
 
 string NormalizeInput(string input)
@@ -86,11 +85,11 @@ string? ReadNormalizedTitle(string prompt)
     return NormalizeInput(titleInput);
 }
 
-bool IsLibraryFull(string[] libraryBooks)
+bool IsLibraryFull(Book?[] libraryBooks)
 {
     for (int index = 0; index < libraryBooks.Length; index++)
     {
-        if (libraryBooks[index] == "")
+        if (libraryBooks[index] == null)
         {
             return false;
         }
@@ -99,11 +98,11 @@ bool IsLibraryFull(string[] libraryBooks)
     return true;
 }
 
-int FindFirstEmptySlot(string[] libraryBooks)
+int FindFirstEmptySlot(Book?[] libraryBooks)
 {
     for (int index = 0; index < libraryBooks.Length; index++)
     {
-        if (libraryBooks[index] == "")
+        if (libraryBooks[index] == null)
         {
             return index;
         }
@@ -112,18 +111,30 @@ int FindFirstEmptySlot(string[] libraryBooks)
     return -1;
 }
 
-int FindBookIndex(string[] libraryBooks, string title)
+int FindBookIndex(Book?[] libraryBooks, string title)
 {
     for (int index = 0; index < libraryBooks.Length; index++)
     {
-        if (libraryBooks[index] != "" &&
-            string.Equals(libraryBooks[index], title, StringComparison.OrdinalIgnoreCase))
+        Book? book = libraryBooks[index];
+
+        if (book != null &&
+            string.Equals(book.Title, title, StringComparison.OrdinalIgnoreCase))
         {
             return index;
         }
     }
 
     return -1;
+}
+
+string GetAvailabilityText(Book book)
+{
+    if (book.IsCheckedOut)
+    {
+        return "checked out";
+    }
+
+    return "available";
 }
 
 void AddBook()
@@ -150,7 +161,7 @@ void AddBook()
     }
 
     int emptySlotIndex = FindFirstEmptySlot(books);
-    books[emptySlotIndex] = title;
+    books[emptySlotIndex] = new Book(title);
     Console.WriteLine($"Added '{title}'.");
 }
 
@@ -176,13 +187,19 @@ void RemoveBook()
     if (bookIndex == -1)
     {
         Console.WriteLine($"No book titled '{title}' was found.");
+        return;
     }
-    else
+
+    Book book = books[bookIndex]!;
+
+    if (book.IsCheckedOut)
     {
-        string storedTitle = books[bookIndex];
-        books[bookIndex] = "";
-        Console.WriteLine($"Removed '{storedTitle}'.");
+        Console.WriteLine($"'{book.Title}' is checked out and cannot be removed.");
+        return;
     }
+
+    books[bookIndex] = null;
+    Console.WriteLine($"Removed '{book.Title}'.");
 }
 
 void SearchBook()
@@ -210,9 +227,53 @@ void SearchBook()
     }
     else
     {
-        string storedTitle = books[bookIndex];
-        Console.WriteLine($"'{storedTitle}' is available in the library.");
+        Book book = books[bookIndex]!;
+        Console.WriteLine($"'{book.Title}' is in the library and is {GetAvailabilityText(book)}.");
     }
+}
+
+void BorrowBook()
+{
+    string? title = ReadNormalizedTitle("Enter the book title to borrow: ");
+
+    if (title == null)
+    {
+        isRunning = false;
+        Console.WriteLine("Input ended. Goodbye.");
+        return;
+    }
+
+    if (title == "")
+    {
+        Console.WriteLine("Book title cannot be empty.");
+        return;
+    }
+
+    int bookIndex = FindBookIndex(books, title);
+
+    if (bookIndex == -1)
+    {
+        Console.WriteLine($"Borrowing rejected. No book titled '{title}' was found.");
+        return;
+    }
+
+    Book book = books[bookIndex]!;
+
+    if (book.IsCheckedOut)
+    {
+        Console.WriteLine($"Borrowing rejected. '{book.Title}' is already checked out.");
+        return;
+    }
+
+    if (borrowedCount >= borrowingLimit)
+    {
+        Console.WriteLine($"Borrowing rejected. You already have {borrowingLimit} books checked out.");
+        return;
+    }
+
+    book.IsCheckedOut = true;
+    borrowedCount++;
+    Console.WriteLine($"You borrowed '{book.Title}'. Books currently borrowed: {borrowedCount} of {borrowingLimit}.");
 }
 
 void DisplayBooks()
@@ -223,9 +284,11 @@ void DisplayBooks()
 
     for (int index = 0; index < books.Length; index++)
     {
-        if (books[index] != "")
+        Book? book = books[index];
+
+        if (book != null)
         {
-            Console.WriteLine(books[index]);
+            Console.WriteLine($"{book.Title} ({GetAvailabilityText(book)})");
             hasBooks = true;
         }
     }
@@ -233,5 +296,17 @@ void DisplayBooks()
     if (!hasBooks)
     {
         Console.WriteLine("There are no books in the library.");
+    }
+}
+
+class Book
+{
+    public string Title { get; set; }
+    public bool IsCheckedOut { get; set; }
+
+    public Book(string title)
+    {
+        Title = title;
+        IsCheckedOut = false;
     }
 }
