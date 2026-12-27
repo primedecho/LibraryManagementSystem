@@ -44,6 +44,10 @@ while (isRunning)
         {
             BorrowBook();
         }
+        else if (command == "return" || command == "checkin" || command == "check-in")
+        {
+            ReturnBook();
+        }
         else if (command == "exit")
         {
             isRunning = false;
@@ -51,7 +55,7 @@ while (isRunning)
         }
         else
         {
-            Console.WriteLine("Invalid command. Please enter add, remove, display, search, borrow, or exit.");
+            Console.WriteLine("Invalid command. Please enter add, remove, display, search, borrow, return, or exit.");
         }
     }
 }
@@ -64,7 +68,7 @@ Book?[] CreateEmptyLibrary(int capacity)
 void DisplayMenu()
 {
     Console.WriteLine();
-    Console.WriteLine("Commands: add, remove, display, search, borrow, exit");
+    Console.WriteLine("Commands: add, remove, display, search, borrow, return, exit");
 }
 
 string NormalizeInput(string input)
@@ -125,6 +129,23 @@ int FindBookIndex(Book?[] libraryBooks, string title)
     }
 
     return -1;
+}
+
+int CountCheckedOutBooks(Book?[] libraryBooks)
+{
+    int checkedOutCount = 0;
+
+    for (int index = 0; index < libraryBooks.Length; index++)
+    {
+        Book? book = libraryBooks[index];
+
+        if (book != null && book.IsCheckedOut)
+        {
+            checkedOutCount++;
+        }
+    }
+
+    return checkedOutCount;
 }
 
 string GetAvailabilityText(Book book)
@@ -272,8 +293,46 @@ void BorrowBook()
     }
 
     book.IsCheckedOut = true;
-    borrowedCount++;
+    borrowedCount = CountCheckedOutBooks(books);
     Console.WriteLine($"You borrowed '{book.Title}'. Books currently borrowed: {borrowedCount} of {borrowingLimit}.");
+}
+
+void ReturnBook()
+{
+    string? title = ReadNormalizedTitle("Enter the book title to return: ");
+
+    if (title == null)
+    {
+        isRunning = false;
+        Console.WriteLine("Input ended. Goodbye.");
+        return;
+    }
+
+    if (title == "")
+    {
+        Console.WriteLine("Book title cannot be empty.");
+        return;
+    }
+
+    int bookIndex = FindBookIndex(books, title);
+
+    if (bookIndex == -1)
+    {
+        Console.WriteLine($"Return rejected. No book titled '{title}' was found.");
+        return;
+    }
+
+    Book book = books[bookIndex]!;
+
+    if (!book.IsCheckedOut)
+    {
+        Console.WriteLine($"Return rejected. '{book.Title}' is not checked out.");
+        return;
+    }
+
+    book.IsCheckedOut = false;
+    borrowedCount = CountCheckedOutBooks(books);
+    Console.WriteLine($"You returned '{book.Title}'. Books currently borrowed: {borrowedCount} of {borrowingLimit}.");
 }
 
 void DisplayBooks()
