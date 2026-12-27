@@ -28,50 +28,53 @@ while (running)
 
         if (command == "add")
         {
-            Console.Write("Enter the book title: ");
-            string? titleInput = Console.ReadLine();
-
-            if (titleInput == null)
+            if (book1 != "" && book2 != "" && book3 != "" && book4 != "" && book5 != "")
             {
-                running = false;
-                Console.WriteLine("Input ended. Goodbye.");
+                Console.WriteLine("The library is full. You cannot add more than five books.");
             }
             else
             {
-                string title = titleInput.Trim();
+                Console.Write("Enter the book title: ");
+                string? titleInput = Console.ReadLine();
 
-                if (title == "")
+                if (titleInput == null)
                 {
-                    Console.WriteLine("Book title cannot be empty.");
+                    running = false;
+                    Console.WriteLine("Input ended. Goodbye.");
                 }
-                else if (book1 != "" && book2 != "" && book3 != "" && book4 != "" && book5 != "")
+                else
                 {
-                    Console.WriteLine("The library is full. You cannot add more than five books.");
-                }
-                else if (book1 == "")
-                {
-                    book1 = title;
-                    Console.WriteLine($"Added '{title}'.");
-                }
-                else if (book2 == "")
-                {
-                    book2 = title;
-                    Console.WriteLine($"Added '{title}'.");
-                }
-                else if (book3 == "")
-                {
-                    book3 = title;
-                    Console.WriteLine($"Added '{title}'.");
-                }
-                else if (book4 == "")
-                {
-                    book4 = title;
-                    Console.WriteLine($"Added '{title}'.");
-                }
-                else if (book5 == "")
-                {
-                    book5 = title;
-                    Console.WriteLine($"Added '{title}'.");
+                    string title = titleInput.Trim();
+
+                    if (title == "")
+                    {
+                        Console.WriteLine("Book title cannot be empty.");
+                    }
+                    else if (book1 == "")
+                    {
+                        book1 = title;
+                        Console.WriteLine($"Added '{title}'.");
+                    }
+                    else if (book2 == "")
+                    {
+                        book2 = title;
+                        Console.WriteLine($"Added '{title}'.");
+                    }
+                    else if (book3 == "")
+                    {
+                        book3 = title;
+                        Console.WriteLine($"Added '{title}'.");
+                    }
+                    else if (book4 == "")
+                    {
+                        book4 = title;
+                        Console.WriteLine($"Added '{title}'.");
+                    }
+                    else if (book5 == "")
+                    {
+                        book5 = title;
+                        Console.WriteLine($"Added '{title}'.");
+                    }
                 }
             }
         }
