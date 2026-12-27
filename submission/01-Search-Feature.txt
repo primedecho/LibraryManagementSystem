@@ -1,9 +1,21 @@
 Library Management System
-01 - Search Feature
+Coursera submission: Search Feature
 
-Source: Program.cs
-This excerpt is copied from the final verified application.
-It includes the search command, title lookup, availability reporting, and the supporting declarations and methods used by search.
+How the implementation works
+
+When the user enters the search command, the command loop calls SearchBook.
+SearchBook prompts for a book title with ReadNormalizedTitle, which reads the console input and trims surrounding spaces.
+An empty title is rejected. A valid title is passed to FindBookIndex, which walks the books collection and compares titles without regard to letter case.
+If no matching book is found, the program displays: No book titled '<title>' was found.
+If a matching book is found, GetAvailabilityText reads the Boolean IsCheckedOut property.
+The program then displays one of these messages:
+  '<title>' is in the library and is available.
+  '<title>' is in the library and is checked out.
+
+The excerpt below includes the search command dispatch, the book collection, the supporting input and lookup methods, SearchBook, GetAvailabilityText, and the Book class.
+
+C# source code copied from Program.cs
+--------------------------------------
 
 const int libraryCapacity = 5;
 const int borrowingLimit = 3;

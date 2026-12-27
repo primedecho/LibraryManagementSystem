@@ -1,9 +1,25 @@
 Library Management System
-02 - Borrowing Limit
+Coursera submission: Borrowing Limit
 
-Source: Program.cs
-This excerpt is copied from the final verified application.
-It includes borrowing-count tracking, the three-book limit, and the supporting declarations and methods used by borrow.
+How the implementation works
+
+The current user has a single borrowing record for the running program.
+borrowedCount stores how many books that user currently has checked out.
+borrowingLimit is set to 3, which is the maximum number of books the user may have checked out at the same time.
+
+When the user borrows a book, BorrowBook first checks that the book exists and is not already checked out.
+If borrowedCount is already 3 or more, the request is rejected with:
+  Borrowing rejected. You already have 3 books checked out.
+No additional book is marked as checked out in that case.
+
+After a successful borrow, IsCheckedOut is set to true and borrowedCount is updated by CountCheckedOutBooks.
+After a successful return, ReturnBook sets IsCheckedOut back to false and updates borrowedCount the same way.
+Because the count is recalculated from the books that are actually checked out, borrowing and returning keep the count consistent.
+
+The excerpt below includes the borrowing-limit declarations, the borrow command, BorrowBook, ReturnBook, CountCheckedOutBooks, and the supporting lookup methods.
+
+C# source code copied from Program.cs
+--------------------------------------
 
 const int libraryCapacity = 5;
 const int borrowingLimit = 3;
@@ -168,6 +184,44 @@ void BorrowBook()
     book.IsCheckedOut = true;
     borrowedCount = CountCheckedOutBooks(books);
     Console.WriteLine($"You borrowed '{book.Title}'. Books currently borrowed: {borrowedCount} of {borrowingLimit}.");
+}
+
+void ReturnBook()
+{
+    string? title = ReadNormalizedTitle("Enter the book title to return: ");
+
+    if (title == null)
+    {
+        isRunning = false;
+        Console.WriteLine("Input ended. Goodbye.");
+        return;
+    }
+
+    if (title == "")
+    {
+        Console.WriteLine("Book title cannot be empty.");
+        return;
+    }
+
+    int bookIndex = FindBookIndex(books, title);
+
+    if (bookIndex == -1)
+    {
+        Console.WriteLine($"Return rejected. No book titled '{title}' was found.");
+        return;
+    }
+
+    Book book = books[bookIndex]!;
+
+    if (!book.IsCheckedOut)
+    {
+        Console.WriteLine($"Return rejected. '{book.Title}' is not checked out.");
+        return;
+    }
+
+    book.IsCheckedOut = false;
+    borrowedCount = CountCheckedOutBooks(books);
+    Console.WriteLine($"You returned '{book.Title}'. Books currently borrowed: {borrowedCount} of {borrowingLimit}.");
 }
 
 class Book

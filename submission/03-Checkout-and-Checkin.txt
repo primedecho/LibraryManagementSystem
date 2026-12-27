@@ -1,9 +1,28 @@
 Library Management System
-03 - Checkout and Check-in
+Coursera submission: Checkout and Check-in
 
-Source: Program.cs
-This excerpt is copied from the final verified application.
-It includes the checkout flag, borrow and return operations, availability display, and the supporting declarations and methods used by check-in.
+How the implementation works
+
+Each book is a Book object with a Title and a Boolean IsCheckedOut property.
+A newly added book starts with IsCheckedOut set to false, which means the book is available.
+
+When a book is borrowed, BorrowBook checks whether IsCheckedOut is already true.
+If the book is already checked out, the request is rejected with:
+  Borrowing rejected. '<title>' is already checked out.
+If the book is available and the borrowing limit has not been reached, BorrowBook sets IsCheckedOut to true.
+
+When a book is returned, ReturnBook checks whether IsCheckedOut is false.
+If the book is not checked out, the request is rejected with:
+  Return rejected. '<title>' is not checked out.
+If the book is checked out, ReturnBook sets IsCheckedOut back to false and updates the borrowing count.
+
+Search and display use IsCheckedOut to report whether a book is available or checked out.
+A checked-out book also cannot be removed until it has been returned.
+
+The excerpt below includes the Book class, the checkout flag checks, BorrowBook, ReturnBook, and the supporting display and lookup methods.
+
+C# source code copied from Program.cs
+--------------------------------------
 
 const int libraryCapacity = 5;
 const int borrowingLimit = 3;
