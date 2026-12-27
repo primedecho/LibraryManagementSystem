@@ -78,6 +78,12 @@ LibraryManagementSystem/
     ├── 05-Borrowing.md             # Checkout and borrowing limit
     ├── 06-Check-In.md              # Return and availability tracking
     └── 07-Final-Testing.md         # Final test results and grading map
+└── submission/
+    ├── README.md                   # Maps each submission file to a grading criterion
+    ├── 01-Search-Feature.txt
+    ├── 02-Borrowing-Limit.txt
+    ├── 03-Checkout-and-Checkin.txt
+    └── 04-Complete-Application.txt
 ```
 
 `bin/` and `obj/` are build output folders. They are ignored by Git and are not part of the published source.
@@ -94,6 +100,7 @@ The project was built in separate stages. Each stage was committed and pushed on
 6. **Borrowing** — Introduced the `Book` model, checkout tracking, and a three-book borrowing limit.
 7. **Check-in** — Added `return` so borrowed books can be checked in and made available again.
 8. **Final testing** — Reviewed the original operations and the three graded features, fixed duplicate-title handling, and recorded the results.
+9. **Submission preparation** — Copied the verified source into the `submission` folder for the graded assignment.
 
 ## Documentation
 
@@ -104,6 +111,7 @@ The project was built in separate stages. Each stage was committed and pushed on
 - [Borrowing](docs/05-Borrowing.md) — checkout rules and the three-book limit
 - [Check-In](docs/06-Check-In.md) — return rules and availability tracking
 - [Final Testing](docs/07-Final-Testing.md) — final test results and grading criteria mapping
+- [Submission materials](submission/README.md) — graded source-code files and criterion mapping
 
 ## Grading criteria map
 
@@ -116,3 +124,4 @@ The three graded features are search, borrowing, and check-in. The original add,
 | Borrow up to three books and reject invalid borrow requests | `Program.cs`: `BorrowBook`, `borrowingLimit` |
 | Return a checked-out book and update availability | `Program.cs`: `ReturnBook` |
 | Final test evidence | [Final Testing](docs/07-Final-Testing.md) |
+| Graded submission files | [Submission materials](submission/README.md) |

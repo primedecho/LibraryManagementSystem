@@ -1,0 +1,184 @@
+Library Management System
+02 - Borrowing Limit
+
+Source: Program.cs
+This excerpt is copied from the final verified application.
+It includes borrowing-count tracking, the three-book limit, and the supporting declarations and methods used by borrow.
+
+const int libraryCapacity = 5;
+const int borrowingLimit = 3;
+
+Book?[] books = CreateEmptyLibrary(libraryCapacity);
+int borrowedCount = 0;
+bool isRunning = true;
+
+while (isRunning)
+{
+    DisplayMenu();
+    Console.Write("Enter a command: ");
+
+    string? commandInput = Console.ReadLine();
+
+    if (commandInput == null)
+    {
+        isRunning = false;
+        Console.WriteLine("Input ended. Goodbye.");
+    }
+    else
+    {
+        string command = NormalizeInput(commandInput).ToLowerInvariant();
+
+        if (command == "add")
+        {
+            AddBook();
+        }
+        else if (command == "remove")
+        {
+            RemoveBook();
+        }
+        else if (command == "display")
+        {
+            DisplayBooks();
+        }
+        else if (command == "search")
+        {
+            SearchBook();
+        }
+        else if (command == "borrow")
+        {
+            BorrowBook();
+        }
+        else if (command == "return" || command == "checkin" || command == "check-in")
+        {
+            ReturnBook();
+        }
+        else if (command == "exit")
+        {
+            isRunning = false;
+            Console.WriteLine("Goodbye.");
+        }
+        else
+        {
+            Console.WriteLine("Invalid command. Please enter add, remove, display, search, borrow, return, or exit.");
+        }
+    }
+}
+
+Book?[] CreateEmptyLibrary(int capacity)
+{
+    return new Book?[capacity];
+}
+
+void DisplayMenu()
+{
+    Console.WriteLine();
+    Console.WriteLine("Commands: add, remove, display, search, borrow, return, exit");
+}
+
+string NormalizeInput(string input)
+{
+    return input.Trim();
+}
+
+string? ReadNormalizedTitle(string prompt)
+{
+    Console.Write(prompt);
+    string? titleInput = Console.ReadLine();
+
+    if (titleInput == null)
+    {
+        return null;
+    }
+
+    return NormalizeInput(titleInput);
+}
+
+int FindBookIndex(Book?[] libraryBooks, string title)
+{
+    for (int index = 0; index < libraryBooks.Length; index++)
+    {
+        Book? book = libraryBooks[index];
+
+        if (book != null &&
+            string.Equals(book.Title, title, StringComparison.OrdinalIgnoreCase))
+        {
+            return index;
+        }
+    }
+
+    return -1;
+}
+
+int CountCheckedOutBooks(Book?[] libraryBooks)
+{
+    int checkedOutCount = 0;
+
+    for (int index = 0; index < libraryBooks.Length; index++)
+    {
+        Book? book = libraryBooks[index];
+
+        if (book != null && book.IsCheckedOut)
+        {
+            checkedOutCount++;
+        }
+    }
+
+    return checkedOutCount;
+}
+
+void BorrowBook()
+{
+    string? title = ReadNormalizedTitle("Enter the book title to borrow: ");
+
+    if (title == null)
+    {
+        isRunning = false;
+        Console.WriteLine("Input ended. Goodbye.");
+        return;
+    }
+
+    if (title == "")
+    {
+        Console.WriteLine("Book title cannot be empty.");
+        return;
+    }
+
+    int bookIndex = FindBookIndex(books, title);
+
+    if (bookIndex == -1)
+    {
+        Console.WriteLine($"Borrowing rejected. No book titled '{title}' was found.");
+        return;
+    }
+
+    Book book = books[bookIndex]!;
+
+    if (book.IsCheckedOut)
+    {
+        Console.WriteLine($"Borrowing rejected. '{book.Title}' is already checked out.");
+        return;
+    }
+
+    if (borrowedCount >= borrowingLimit)
+    {
+        Console.WriteLine($"Borrowing rejected. You already have {borrowingLimit} books checked out.");
+        return;
+    }
+
+    book.IsCheckedOut = true;
+    borrowedCount = CountCheckedOutBooks(books);
+    Console.WriteLine($"You borrowed '{book.Title}'. Books currently borrowed: {borrowedCount} of {borrowingLimit}.");
+}
+
+class Book
+{
+    public string Title { get; set; }
+    public bool IsCheckedOut { get; set; }
+
+    public Book(string title)
+    {
+        Title = title;
+        IsCheckedOut = false;
+    }
+}
+

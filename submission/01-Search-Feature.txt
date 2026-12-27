@@ -1,0 +1,163 @@
+Library Management System
+01 - Search Feature
+
+Source: Program.cs
+This excerpt is copied from the final verified application.
+It includes the search command, title lookup, availability reporting, and the supporting declarations and methods used by search.
+
+const int libraryCapacity = 5;
+const int borrowingLimit = 3;
+
+Book?[] books = CreateEmptyLibrary(libraryCapacity);
+int borrowedCount = 0;
+bool isRunning = true;
+
+while (isRunning)
+{
+    DisplayMenu();
+    Console.Write("Enter a command: ");
+
+    string? commandInput = Console.ReadLine();
+
+    if (commandInput == null)
+    {
+        isRunning = false;
+        Console.WriteLine("Input ended. Goodbye.");
+    }
+    else
+    {
+        string command = NormalizeInput(commandInput).ToLowerInvariant();
+
+        if (command == "add")
+        {
+            AddBook();
+        }
+        else if (command == "remove")
+        {
+            RemoveBook();
+        }
+        else if (command == "display")
+        {
+            DisplayBooks();
+        }
+        else if (command == "search")
+        {
+            SearchBook();
+        }
+        else if (command == "borrow")
+        {
+            BorrowBook();
+        }
+        else if (command == "return" || command == "checkin" || command == "check-in")
+        {
+            ReturnBook();
+        }
+        else if (command == "exit")
+        {
+            isRunning = false;
+            Console.WriteLine("Goodbye.");
+        }
+        else
+        {
+            Console.WriteLine("Invalid command. Please enter add, remove, display, search, borrow, return, or exit.");
+        }
+    }
+}
+
+Book?[] CreateEmptyLibrary(int capacity)
+{
+    return new Book?[capacity];
+}
+
+void DisplayMenu()
+{
+    Console.WriteLine();
+    Console.WriteLine("Commands: add, remove, display, search, borrow, return, exit");
+}
+
+string NormalizeInput(string input)
+{
+    return input.Trim();
+}
+
+string? ReadNormalizedTitle(string prompt)
+{
+    Console.Write(prompt);
+    string? titleInput = Console.ReadLine();
+
+    if (titleInput == null)
+    {
+        return null;
+    }
+
+    return NormalizeInput(titleInput);
+}
+
+int FindBookIndex(Book?[] libraryBooks, string title)
+{
+    for (int index = 0; index < libraryBooks.Length; index++)
+    {
+        Book? book = libraryBooks[index];
+
+        if (book != null &&
+            string.Equals(book.Title, title, StringComparison.OrdinalIgnoreCase))
+        {
+            return index;
+        }
+    }
+
+    return -1;
+}
+
+string GetAvailabilityText(Book book)
+{
+    if (book.IsCheckedOut)
+    {
+        return "checked out";
+    }
+
+    return "available";
+}
+
+void SearchBook()
+{
+    string? title = ReadNormalizedTitle("Enter the book title to search: ");
+
+    if (title == null)
+    {
+        isRunning = false;
+        Console.WriteLine("Input ended. Goodbye.");
+        return;
+    }
+
+    if (title == "")
+    {
+        Console.WriteLine("Book title cannot be empty.");
+        return;
+    }
+
+    int bookIndex = FindBookIndex(books, title);
+
+    if (bookIndex == -1)
+    {
+        Console.WriteLine($"No book titled '{title}' was found.");
+    }
+    else
+    {
+        Book book = books[bookIndex]!;
+        Console.WriteLine($"'{book.Title}' is in the library and is {GetAvailabilityText(book)}.");
+    }
+}
+
+class Book
+{
+    public string Title { get; set; }
+    public bool IsCheckedOut { get; set; }
+
+    public Book(string title)
+    {
+        Title = title;
+        IsCheckedOut = false;
+    }
+}
+
