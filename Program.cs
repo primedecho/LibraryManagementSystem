@@ -34,6 +34,10 @@ while (isRunning)
         {
             DisplayBooks();
         }
+        else if (command == "search")
+        {
+            SearchBook();
+        }
         else if (command == "exit")
         {
             isRunning = false;
@@ -41,7 +45,7 @@ while (isRunning)
         }
         else
         {
-            Console.WriteLine("Invalid command. Please enter add, remove, display, or exit.");
+            Console.WriteLine("Invalid command. Please enter add, remove, display, search, or exit.");
         }
     }
 }
@@ -61,7 +65,7 @@ string[] CreateEmptyLibrary(int capacity)
 void DisplayMenu()
 {
     Console.WriteLine();
-    Console.WriteLine("Commands: add, remove, display, exit");
+    Console.WriteLine("Commands: add, remove, display, search, exit");
 }
 
 string NormalizeInput(string input)
@@ -178,6 +182,36 @@ void RemoveBook()
         string storedTitle = books[bookIndex];
         books[bookIndex] = "";
         Console.WriteLine($"Removed '{storedTitle}'.");
+    }
+}
+
+void SearchBook()
+{
+    string? title = ReadNormalizedTitle("Enter the book title to search: ");
+
+    if (title == null)
+    {
+        isRunning = false;
+        Console.WriteLine("Input ended. Goodbye.");
+        return;
+    }
+
+    if (title == "")
+    {
+        Console.WriteLine("Book title cannot be empty.");
+        return;
+    }
+
+    int bookIndex = FindBookIndex(books, title);
+
+    if (bookIndex == -1)
+    {
+        Console.WriteLine($"No book titled '{title}' was found.");
+    }
+    else
+    {
+        string storedTitle = books[bookIndex];
+        Console.WriteLine($"'{storedTitle}' is available in the library.");
     }
 }
 
