@@ -1,181 +1,203 @@
-﻿string book1 = "";
-string book2 = "";
-string book3 = "";
-string book4 = "";
-string book5 = "";
+﻿const int libraryCapacity = 5;
 
-bool running = true;
+string[] books = CreateEmptyLibrary(libraryCapacity);
+bool isRunning = true;
 
 Console.WriteLine("Library Management System");
 Console.WriteLine("Store up to five books by title.");
 
-while (running)
+while (isRunning)
 {
-    Console.WriteLine();
-    Console.WriteLine("Commands: add, remove, display, exit");
+    DisplayMenu();
     Console.Write("Enter a command: ");
 
     string? commandInput = Console.ReadLine();
 
     if (commandInput == null)
     {
-        running = false;
+        isRunning = false;
         Console.WriteLine("Input ended. Goodbye.");
     }
     else
     {
-        string command = commandInput.Trim().ToLowerInvariant();
+        string command = NormalizeInput(commandInput).ToLowerInvariant();
 
         if (command == "add")
         {
-            if (book1 != "" && book2 != "" && book3 != "" && book4 != "" && book5 != "")
-            {
-                Console.WriteLine("The library is full. You cannot add more than five books.");
-            }
-            else
-            {
-                Console.Write("Enter the book title: ");
-                string? titleInput = Console.ReadLine();
-
-                if (titleInput == null)
-                {
-                    running = false;
-                    Console.WriteLine("Input ended. Goodbye.");
-                }
-                else
-                {
-                    string title = titleInput.Trim();
-
-                    if (title == "")
-                    {
-                        Console.WriteLine("Book title cannot be empty.");
-                    }
-                    else if (book1 == "")
-                    {
-                        book1 = title;
-                        Console.WriteLine($"Added '{title}'.");
-                    }
-                    else if (book2 == "")
-                    {
-                        book2 = title;
-                        Console.WriteLine($"Added '{title}'.");
-                    }
-                    else if (book3 == "")
-                    {
-                        book3 = title;
-                        Console.WriteLine($"Added '{title}'.");
-                    }
-                    else if (book4 == "")
-                    {
-                        book4 = title;
-                        Console.WriteLine($"Added '{title}'.");
-                    }
-                    else if (book5 == "")
-                    {
-                        book5 = title;
-                        Console.WriteLine($"Added '{title}'.");
-                    }
-                }
-            }
+            AddBook();
         }
         else if (command == "remove")
         {
-            Console.Write("Enter the book title to remove: ");
-            string? titleInput = Console.ReadLine();
-
-            if (titleInput == null)
-            {
-                running = false;
-                Console.WriteLine("Input ended. Goodbye.");
-            }
-            else
-            {
-                string title = titleInput.Trim();
-
-                if (title == "")
-                {
-                    Console.WriteLine("Book title cannot be empty.");
-                }
-                else if (book1 == title)
-                {
-                    book1 = "";
-                    Console.WriteLine($"Removed '{title}'.");
-                }
-                else if (book2 == title)
-                {
-                    book2 = "";
-                    Console.WriteLine($"Removed '{title}'.");
-                }
-                else if (book3 == title)
-                {
-                    book3 = "";
-                    Console.WriteLine($"Removed '{title}'.");
-                }
-                else if (book4 == title)
-                {
-                    book4 = "";
-                    Console.WriteLine($"Removed '{title}'.");
-                }
-                else if (book5 == title)
-                {
-                    book5 = "";
-                    Console.WriteLine($"Removed '{title}'.");
-                }
-                else
-                {
-                    Console.WriteLine($"No book titled '{title}' was found.");
-                }
-            }
+            RemoveBook();
         }
         else if (command == "display")
         {
-            Console.WriteLine("Books in the library:");
-
-            bool hasBooks = false;
-
-            if (book1 != "")
-            {
-                Console.WriteLine(book1);
-                hasBooks = true;
-            }
-
-            if (book2 != "")
-            {
-                Console.WriteLine(book2);
-                hasBooks = true;
-            }
-
-            if (book3 != "")
-            {
-                Console.WriteLine(book3);
-                hasBooks = true;
-            }
-
-            if (book4 != "")
-            {
-                Console.WriteLine(book4);
-                hasBooks = true;
-            }
-
-            if (book5 != "")
-            {
-                Console.WriteLine(book5);
-                hasBooks = true;
-            }
-
-            if (!hasBooks)
-            {
-                Console.WriteLine("There are no books in the library.");
-            }
+            DisplayBooks();
         }
         else if (command == "exit")
         {
-            running = false;
+            isRunning = false;
             Console.WriteLine("Goodbye.");
         }
         else
         {
             Console.WriteLine("Invalid command. Please enter add, remove, display, or exit.");
         }
+    }
+}
+
+string[] CreateEmptyLibrary(int capacity)
+{
+    string[] libraryBooks = new string[capacity];
+
+    for (int index = 0; index < libraryBooks.Length; index++)
+    {
+        libraryBooks[index] = "";
+    }
+
+    return libraryBooks;
+}
+
+void DisplayMenu()
+{
+    Console.WriteLine();
+    Console.WriteLine("Commands: add, remove, display, exit");
+}
+
+string NormalizeInput(string input)
+{
+    return input.Trim();
+}
+
+string? ReadNormalizedTitle(string prompt)
+{
+    Console.Write(prompt);
+    string? titleInput = Console.ReadLine();
+
+    if (titleInput == null)
+    {
+        return null;
+    }
+
+    return NormalizeInput(titleInput);
+}
+
+bool IsLibraryFull(string[] libraryBooks)
+{
+    for (int index = 0; index < libraryBooks.Length; index++)
+    {
+        if (libraryBooks[index] == "")
+        {
+            return false;
+        }
+    }
+
+    return true;
+}
+
+int FindFirstEmptySlot(string[] libraryBooks)
+{
+    for (int index = 0; index < libraryBooks.Length; index++)
+    {
+        if (libraryBooks[index] == "")
+        {
+            return index;
+        }
+    }
+
+    return -1;
+}
+
+int FindBookIndex(string[] libraryBooks, string title)
+{
+    for (int index = 0; index < libraryBooks.Length; index++)
+    {
+        if (libraryBooks[index] != "" &&
+            string.Equals(libraryBooks[index], title, StringComparison.OrdinalIgnoreCase))
+        {
+            return index;
+        }
+    }
+
+    return -1;
+}
+
+void AddBook()
+{
+    if (IsLibraryFull(books))
+    {
+        Console.WriteLine("The library is full. You cannot add more than five books.");
+        return;
+    }
+
+    string? title = ReadNormalizedTitle("Enter the book title: ");
+
+    if (title == null)
+    {
+        isRunning = false;
+        Console.WriteLine("Input ended. Goodbye.");
+        return;
+    }
+
+    if (title == "")
+    {
+        Console.WriteLine("Book title cannot be empty.");
+        return;
+    }
+
+    int emptySlotIndex = FindFirstEmptySlot(books);
+    books[emptySlotIndex] = title;
+    Console.WriteLine($"Added '{title}'.");
+}
+
+void RemoveBook()
+{
+    string? title = ReadNormalizedTitle("Enter the book title to remove: ");
+
+    if (title == null)
+    {
+        isRunning = false;
+        Console.WriteLine("Input ended. Goodbye.");
+        return;
+    }
+
+    if (title == "")
+    {
+        Console.WriteLine("Book title cannot be empty.");
+        return;
+    }
+
+    int bookIndex = FindBookIndex(books, title);
+
+    if (bookIndex == -1)
+    {
+        Console.WriteLine($"No book titled '{title}' was found.");
+    }
+    else
+    {
+        string storedTitle = books[bookIndex];
+        books[bookIndex] = "";
+        Console.WriteLine($"Removed '{storedTitle}'.");
+    }
+}
+
+void DisplayBooks()
+{
+    Console.WriteLine("Books in the library:");
+
+    bool hasBooks = false;
+
+    for (int index = 0; index < books.Length; index++)
+    {
+        if (books[index] != "")
+        {
+            Console.WriteLine(books[index]);
+            hasBooks = true;
+        }
+    }
+
+    if (!hasBooks)
+    {
+        Console.WriteLine("There are no books in the library.");
     }
 }
